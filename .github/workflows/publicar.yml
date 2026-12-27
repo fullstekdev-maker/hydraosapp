@@ -1,0 +1,39 @@
+name: Publicar
+
+# Uma etiqueta v1.2.3 igual à versão do package.json gera o instalador e publica.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+      - name: Conferir a versão
+        shell: bash
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: node node_modules/electron/install.js
+      - run: npm test
+      - run: npm run test:app
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Tirar do rascunho
+        shell: bash
+        run: |
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest --title "Hydra OS para computador $GITHUB_REF_NAME" --notes "Baixe **HydraOS-Setup.exe** e abra. O Windows pode mostrar um aviso azul: clique em **Mais informações** e depois em **Executar assim mesmo**. Depois disso o aplicativo se atualiza sozinho."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}

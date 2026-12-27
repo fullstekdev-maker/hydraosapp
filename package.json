@@ -1,0 +1,47 @@
+{
+  "name": "hydra-os-app",
+  "productName": "Hydra OS",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hydra OS no computador",
+  "author": "FULLSTEK SOLUÇÕES INTELIGENTES LTDA",
+  "license": "UNLICENSED",
+  "main": "src/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/unidade.test.cjs",
+    "test:app": "node --test test/app.test.cjs",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "space.fullstek.hydraos",
+    "directories": { "output": "saida" },
+    "files": ["src/**"],
+    "icon": "src/icone.png",
+    "electronLanguages": ["pt-BR", "en-US"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "HydraOS-Setup.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    },
+    "publish": [{ "provider": "github", "owner": "fullstekdev-maker", "repo": "hydraosapp" }]
+  }
+}
