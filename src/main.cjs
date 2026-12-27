@@ -5,7 +5,8 @@ const { lerEndereco, mesmaOrigem, podeAbrirFora } = require("./endereco.cjs");
 const { textos } = require("./textos.cjs");
 
 if (process.env.HYDRA_PERFIL && !app.isPackaged) app.setPath("userData", process.env.HYDRA_PERFIL);
-app.setAppUserModelId("space.fullstek.hydraos");
+// Só o instalado usa a identidade: em desenvolvimento o Windows ligaria o ícone do Electron a ela.
+app.setAppUserModelId(app.isPackaged ? "space.fullstek.hydraos" : "space.fullstek.hydraos.dev");
 
 const ICONE = path.join(__dirname, "icone.png");
 const PAGINA = path.join(__dirname, "conectar.html");
