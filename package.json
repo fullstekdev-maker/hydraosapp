@@ -1,7 +1,7 @@
 {
   "name": "hydra-os-app",
   "productName": "Hydra OS",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Hydra OS no computador",
   "author": "FULLSTEK SOLUÇÕES INTELIGENTES LTDA",
@@ -23,11 +23,27 @@
   },
   "build": {
     "appId": "space.fullstek.hydraos",
-    "directories": { "output": "saida" },
-    "files": ["src/**"],
+    "directories": {
+      "output": "saida"
+    },
+    "files": [
+      "src/**"
+    ],
     "icon": "src/icone.png",
-    "electronLanguages": ["pt-BR", "en-US"],
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -42,6 +58,15 @@
       "enableEmbeddedAsarIntegrityValidation": true,
       "onlyLoadAppFromAsar": true
     },
-    "publish": [{ "provider": "github", "owner": "fullstekdev-maker", "repo": "hydraosapp" }]
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "fullstekdev-maker",
+        "repo": "hydraosapp"
+      }
+    ]
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   }
 }
