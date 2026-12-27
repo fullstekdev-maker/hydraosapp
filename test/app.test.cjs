@@ -55,6 +55,19 @@ test("conecta, lembra o servidor, avisa e não deixa a página sair", { timeout:
     assert.equal(visto.ponte, "undefined");
     assert.doesNotMatch(visto.agente, /Electron|hydra/i);
 
+    // O microfone da página desliga com este aviso: minimizada ou guardada na bandeja, ela ainda se acha visível.
+    const saidas = () => pagina.evaluate(() => window.saidas);
+    await pagina.evaluate(() => { window.saidas = 0; window.addEventListener("hydra-desktop-away", () => { window.saidas += 1; }); });
+    assert.equal(await pagina.evaluate(() => window.hydraDesktopAway), true);
+    const janela = await app.browserWindow(pagina);
+    await janela.evaluate((aberta) => aberta.minimize());
+    await ate(async () => (await saidas()) >= 1, "avisa ao minimizar");
+    await janela.evaluate((aberta) => { aberta.restore(); aberta.show(); });
+    const antes = await saidas();
+    await janela.evaluate((aberta) => aberta.hide());
+    await ate(async () => (await saidas()) > antes, "avisa ao ir para a bandeja");
+    await janela.evaluate((aberta) => aberta.show());
+
     await pagina.evaluate(() => document.getElementById("fora").click());
     await new Promise((pronto) => setTimeout(pronto, 400));
     assert.match(pagina.url(), /\/invite\/abc$/);

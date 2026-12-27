@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, screen, session, shell } = require("electron");
+const { app, BrowserWindow, Menu, Notification, Tray, ipcMain, nativeImage, powerMonitor, screen, session, shell } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
 const { lerEndereco, mesmaOrigem, podeAbrirFora } = require("./endereco.cjs");
@@ -150,6 +150,9 @@ function tamanhoGuardado() {
   return visivel ? area : { width: area.width, height: area.height };
 }
 
+/** A pessoa não está mais olhando: a página desliga o microfone. */
+const ausente = () => janela?.webContents.send("ausente");
+
 function criarJanela() {
   janela = new BrowserWindow({
     ...tamanhoGuardado(), minWidth: 380, minHeight: 560, show: false, title: "Hydra OS",
@@ -168,6 +171,8 @@ function criarJanela() {
     guardar({ jaExplicou: true });
     avisar(t().segue, t().segueTexto, mostrar);
   });
+  janela.on("minimize", ausente);
+  janela.on("hide", ausente);
   janela.webContents.on("did-fail-load", (_evento, codigo, _descricao, url, principal) => {
     // -3 é navegação trocada por outra, não falha.
     if (principal && codigo !== -3 && !url.startsWith("file:")) void paginaLocal("sem-conexao");
@@ -191,6 +196,8 @@ if (!app.requestSingleInstanceLock()) {
       responder(PERMITIDO.has(permissao) && doServidor(detalhes.requestingUrl ?? conteudo.getURL())));
     Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: "editMenu" }, { role: "viewMenu" }]));
     criarJanela();
+    powerMonitor.on("lock-screen", ausente);
+    powerMonitor.on("suspend", ausente);
     bandeja = new Tray(nativeImage.createFromPath(ICONE).resize({ width: 16, height: 16 }));
     bandeja.setToolTip("Hydra OS");
     bandeja.on("click", mostrar);
