@@ -1,7 +1,7 @@
 {
   "name": "hydra-os-app",
   "productName": "Hydra OS",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Hydra OS no computador",
   "author": "FULLSTEK SOLUÇÕES INTELIGENTES LTDA",
@@ -47,6 +47,7 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
+      "shortcutName": "Hydra OS App",
       "artifactName": "HydraOS-Setup.${ext}",
       "deleteAppDataOnUninstall": false
     },
