@@ -10,11 +10,11 @@ app.setAppUserModelId("space.fullstek.hydraos");
 const ICONE = path.join(__dirname, "icone.png");
 const PAGINA = path.join(__dirname, "conectar.html");
 const PERMITIDO = new Set(["notifications", "media", "clipboard-sanitized-write", "fullscreen"]);
-const DIA = 24 * 60 * 60 * 1000;
+const MINUTO = 60 * 1000;
 
 const arquivo = () => path.join(app.getPath("userData"), "hydra.json");
 let ajustes = {};
-let janela, bandeja, saindo = false, atualizacaoPronta = null;
+let janela, bandeja, saindo = false, atualizacaoPronta = null, escondidaDesde = null;
 
 function guardar(mudanca) {
   ajustes = { ...ajustes, ...mudanca };
@@ -104,6 +104,15 @@ function montarBandeja() {
   ]));
 }
 
+/** Quem deixa o aplicativo ao lado do relógio quase nunca sai dele: a versão nova entra enquanto ninguém está olhando. */
+function atualizarEscondido() {
+  if (BrowserWindow.getAllWindows().some((aberta) => aberta.isVisible())) escondidaDesde = null;
+  else escondidaDesde ??= Date.now();
+  if (!atualizacaoPronta || !escondidaDesde || Date.now() - escondidaDesde < 10 * MINUTO) return;
+  guardar({ voltarOculto: true });
+  reiniciarAtualizado();
+}
+
 function reiniciarAtualizado() {
   saindo = true;
   require("electron-updater").autoUpdater.quitAndInstall(true, true);
@@ -127,7 +136,8 @@ function procurarAtualizacao() {
   });
   const procurar = () => void autoUpdater.checkForUpdates().catch(() => {});
   procurar();
-  setInterval(procurar, DIA / 4);
+  setInterval(procurar, 6 * 60 * MINUTO);
+  setInterval(atualizarEscondido, MINUTO);
 }
 
 /** O tamanho guardado, desde que ainda caiba em alguma tela ligada. */
@@ -146,7 +156,8 @@ function criarJanela() {
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
   });
   if (ajustes.maximizada) janela.maximize();
-  if (process.argv.includes("--oculto")) janela.hide(); else janela.show();
+  if (process.argv.includes("--oculto") || ajustes.voltarOculto) janela.hide(); else janela.show();
+  if (ajustes.voltarOculto) guardar({ voltarOculto: false });
   janela.on("close", (evento) => {
     guardar({ janela: janela.getNormalBounds(), maximizada: janela.isMaximized() });
     if (saindo) return;
